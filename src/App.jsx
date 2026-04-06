@@ -113,40 +113,147 @@
 
 // export default App
 
-import { Routes, Route, Link } from 'react-router-dom';
+
+
+// import { useState } from 'react'; // Добавь это
+// import { Routes, Route, Link } from 'react-router-dom';
+// import { useTheme } from './context/ThemeContext';
+// import Home from './pages/Home';
+// import Posts from './pages/Posts';
+// import NotFound from './pages/NotFound';
+// import PostDetail from './pages/PostDetail';
+// import Login from './pages/Login';
+// import Profile from './pages/Profile';
+// import ProtectedRoute from './components/ProtectedRoute';
+
+// const App = () => {
+//   const { isDark, toggleTheme } = useTheme();
+//   const [isAuth, setIsAuth] = useState(false);
+
+//   return (
+//     <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-100'}`}>
+
+//       {/* Навигация */}
+//       <nav className="bg-white shadow-sm px-8 py-4 flex gap-6 items-center">
+//         <Link to="/" className="font-bold text-blue-600 hover:text-blue-800">
+//           Главная
+//         </Link>
+//         <Link to="/posts" className="font-bold text-blue-600 hover:text-blue-800">
+//           Посты
+//         </Link>
+//         <button
+//           onClick={toggleTheme}
+//           className="ml-auto px-4 py-1 rounded-xl bg-gray-100 text-gray-700 text-sm"
+//         >
+//           {isDark ? '☀️ Светлая' : '🌙 Тёмная'}
+//         </button>
+//       </nav>
+
+//       {/* Страницы */}
+//       <Routes>
+//         <Route path="/" element={<Home />} />
+//         <Route path="/posts" element={<Posts />} />
+//         <Route path="*" element={<NotFound />} />
+//         <Route path="/posts/:id" element={<PostDetail />} />
+//         <Route path="/login" element={<Login onLogin={() => setIsAuth(true)} />} />
+//         <Route
+//           path="/profile"
+//           element={
+//             <ProtectedRoute isAuth={isAuth}>
+//               <Profile onLogout={() => setIsAuth(false)} />
+//             </ProtectedRoute>
+//           }
+//         />
+
+//       </Routes>
+
+//     </div>
+//   );
+// };
+
+// export default App;
+
+
+import { useState } from 'react'; // ИСПРАВЛЕНО: Добавили импорт useState
+import { Routes, Route, Link, Navigate } from 'react-router-dom'; // ИСПРАВЛЕНО: Добавили Navigate
 import { useTheme } from './context/ThemeContext';
+
+// Импорт твоих страниц (убедись, что пути к файлам верны)
 import Home from './pages/Home';
 import Posts from './pages/Posts';
 import NotFound from './pages/NotFound';
+import PostDetail from './pages/PostDetail';
+import Login from './pages/Login';
+import Profile from './pages/Profile';
+
+// Компонент-обертка для защиты роутов
+// Если пользователь не авторизован (isAuth === false), его перекинет на /login
+const ProtectedRoute = ({ isAuth, children }) => {
+  if (!isAuth) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+};
 
 const App = () => {
   const { isDark, toggleTheme } = useTheme();
 
-  return (
-    <div className={`min-h-screen ${isDark ? 'bg-gray-900' : 'bg-gray-100'}`}>
+  // Состояние авторизации
+  const [isAuth, setIsAuth] = useState(false);
 
-      {/* Навигация */}
-      <nav className="bg-white shadow-sm px-8 py-4 flex gap-6 items-center">
-        <Link to="/" className="font-bold text-blue-600 hover:text-blue-800">
+  return (
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-900'}`}>
+
+      {/* Навигационная панель */}
+      <nav className={`shadow-md px-8 py-4 flex gap-6 items-center ${isDark ? 'bg-gray-800' : 'bg-white'}`}>
+        <Link to="/" className="font-bold text-blue-500 hover:text-blue-700 transition-colors">
           Главная
         </Link>
-        <Link to="/posts" className="font-bold text-blue-600 hover:text-blue-800">
+        <Link to="/posts" className="font-bold text-blue-500 hover:text-blue-700 transition-colors">
           Посты
         </Link>
+
+        {/* Ссылка на профиль (покажется только если залогинен, для примера) */}
+        {isAuth && (
+          <Link to="/profile" className="font-bold text-green-500 hover:text-green-700">
+            Профиль
+          </Link>
+        )}
+
         <button
           onClick={toggleTheme}
-          className="ml-auto px-4 py-1 rounded-xl bg-gray-100 text-gray-700 text-sm"
+          className={`ml-auto px-4 py-1 rounded-xl transition-all ${
+            isDark ? 'bg-gray-700 text-yellow-400' : 'bg-gray-100 text-gray-700'
+          }`}
         >
           {isDark ? '☀️ Светлая' : '🌙 Тёмная'}
         </button>
       </nav>
 
-      {/* Страницы */}
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/posts" element={<Posts />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      {/* Контент страниц */}
+      <main className="p-8">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/posts" element={<Posts />} />
+          <Route path="/posts/:id" element={<PostDetail />} />
+
+          {/* Страница логина передает функцию для изменения стейта */}
+          <Route path="/login" element={<Login onLogin={() => setIsAuth(true)} />} />
+
+          {/* Защищенный роут */}
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute isAuth={isAuth}>
+                <Profile onLogout={() => setIsAuth(false)} />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* 404 - должна быть последней */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
 
     </div>
   );

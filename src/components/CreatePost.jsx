@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import api from '../api/axiosInstance';
+import { useNavigate } from 'react-router-dom';
+
 
 const CreatePost = () => {
+  const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,6 +23,9 @@ const CreatePost = () => {
       setResult(data);
       setTitle('');
       setBody('');
+      setTimeout(() => {
+        navigate('/posts');
+      }, 1500); 
     } catch (err) {
       console.error(err.message);
     } finally {
